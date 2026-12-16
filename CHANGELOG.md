@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.8.6] - 2026-12-16
+
+### Changed
+
+- **Keystrokes land faster.** Two of the input paths are pollers, and a poll adds its whole interval to every keystroke that lands inside it. The focused listener - the path macOS, Linux/X11 and the Windows fallback use while the window is focused - used to check every 10 ms, so a keypress waited up to 10 ms (5 ms on average) before the app even saw it, on top of the ~15 ms the sound itself needs. It now polls every 2 ms, and the Wayland listener every 1 ms, so the added wait is 1-2 ms at most, at a fraction of a percent of a core. The event-driven paths (the Windows Raw Input worker and the X11 callback) never waited on a tick and are unchanged.
+
+### For developers
+
+- **CI now gates clippy on `-D warnings`.** The tree's ~180 pre-existing warnings were paid down first: the X11 listener code in `patches/rdev` no longer takes mutable references to mutable statics (undefined behaviour before, raw-pointer access now), the window-pump tests serialize on an async-aware mutex instead of parking a runtime worker across `await` points, and the rest is mechanical (let-chains, `StateUpdater<T>` alias for the six complex handler types, `while let` over `next_packet()`, `c""` literals). Dead code stays exempt from the gate because what reads as dead differs per platform.
+
 ## [0.8.5] - 2026-10-23
 
 ### Added
