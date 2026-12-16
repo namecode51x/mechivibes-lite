@@ -180,9 +180,14 @@ pub fn start_evdev_keyboard_listener(
                     }
                 }
             }
-            
-            // Small sleep to prevent busy-waiting
-            thread::sleep(Duration::from_millis(10));
+
+            // Poll at ~1kHz (1ms interval). This loop is the input path on
+            // Wayland, and the sleep between passes adds its whole duration
+            // to every keystroke: at 10ms the added latency averaged 5ms and
+            // peaked at 10ms. Each pass is a handful of non-blocking
+            // fetch_events() calls over the opened devices, so 1000 wakeups a
+            // second stay well under a percent of a core.
+            thread::sleep(Duration::from_millis(1));
         }
     });
 }

@@ -224,8 +224,15 @@ pub fn start_focused_keyboard_listener(
                 continue;
             }
 
-            // Poll at ~100Hz when focused (10ms interval)
-            thread::sleep(Duration::from_millis(10));
+            // Poll at ~500Hz when focused (2ms interval). This loop is the
+            // focused input path on macOS, Linux/X11 and the Windows worker
+            // fallback, and a poll adds its whole interval to every keystroke:
+            // at 10ms the added latency averaged 5ms and peaked at 10ms, on
+            // top of the ~15ms the sound itself needs. get_keys() is a cheap
+            // query (XQueryKeymap / CGEvent source read), so 500 wakeups a
+            // second cost a fraction of a percent of a core and cut the added
+            // latency to at most 2ms.
+            thread::sleep(Duration::from_millis(2));
         }
     });
 }
