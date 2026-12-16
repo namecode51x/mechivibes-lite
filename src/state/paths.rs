@@ -152,8 +152,8 @@ fn get_app_root() -> &'static PathBuf {
     static APP_ROOT: OnceLock<PathBuf> = OnceLock::new();
     APP_ROOT.get_or_init(|| {
         // Try to get the directory where the executable is located
-        if let Ok(exe_path) = std::env::current_exe() {
-            if let Some(exe_dir) = exe_path.parent() {
+        if let Ok(exe_path) = std::env::current_exe()
+            && let Some(exe_dir) = exe_path.parent() {
                 // Dev builds have no resources beside the exe - they live in
                 // the project root - so resolve the app root from the working
                 // directory instead. Both dev entry points are covered:
@@ -190,7 +190,6 @@ fn get_app_root() -> &'static PathBuf {
                 crate::always_print!("📂 App root (from exe): {}", exe_dir.display());
                 return exe_dir.to_path_buf();
             }
-        }
 
         // Fallback to current working directory (for development)
         let cwd = std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."));

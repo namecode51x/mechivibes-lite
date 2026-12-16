@@ -5,6 +5,10 @@ use dioxus::prelude::*;
 use std::cell::RefCell;
 use std::rc::Rc;
 
+/// A shared handle that applies an atomic mutation to a config-like state.
+/// `T` is the state type the mutation sees (`AppConfig`, `ThemesConfig`, ...).
+pub type StateUpdater<T> = Rc<dyn Fn(Box<dyn FnOnce(&mut T)>)>;
+
 /// Hook that gets the global config from context
 /// Config is loaded once at app startup and shared across all pages
 /// This prevents config reset on page navigation
@@ -21,7 +25,7 @@ pub fn use_fresh_config() -> Signal<AppConfig> {
 /// present and survives. Nothing here holds an `AppConfig` across the call.
 pub fn create_config_updater(
     config_signal: Signal<AppConfig>,
-) -> Rc<dyn Fn(Box<dyn FnOnce(&mut AppConfig)>)> {
+) -> StateUpdater<AppConfig> {
     let signal_ref = Rc::new(RefCell::new(config_signal));
     Rc::new(move |updater: Box<dyn FnOnce(&mut AppConfig)>| {
         if config_writer::apply(updater) {
@@ -49,10 +53,7 @@ pub fn create_config_updater(
 ///
 /// Returns a tuple of (config_signal, update_config_fn)
 /// The update function can be used to make atomic config updates
-pub fn use_config() -> (
-    Signal<AppConfig>,
-    Rc<dyn Fn(Box<dyn FnOnce(&mut AppConfig)>)>,
-) {
+pub fn use_config() -> (Signal<AppConfig>, StateUpdater<AppConfig>) {
     // Use fresh config that automatically reloads from file
     let config = use_fresh_config();
     let update_config = create_config_updater(config);

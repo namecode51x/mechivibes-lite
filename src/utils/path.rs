@@ -42,12 +42,12 @@ pub fn get_custom_soundpacks_dir_absolute() -> String {
 /// Open a path in the system file manager
 pub fn open_path(path_to_open: &str) -> Result<(), String> {
     let result = if cfg!(target_os = "windows") {
-        Command::new("explorer").arg(&path_to_open).spawn()
+        Command::new("explorer").arg(path_to_open).spawn()
     } else if cfg!(target_os = "macos") {
-        Command::new("open").arg(&path_to_open).spawn()
+        Command::new("open").arg(path_to_open).spawn()
     } else {
         // Linux and other Unix-like systems
-        Command::new("xdg-open").arg(&path_to_open).spawn()
+        Command::new("xdg-open").arg(path_to_open).spawn()
     };
 
     match result {
@@ -126,10 +126,10 @@ pub fn copy_to_custom_images(source_path: &str) -> Result<String, String> {
         .unwrap_or_else(|_| {
             // Fallback: use a random number if system time is before epoch
             use std::collections::hash_map::RandomState;
-            use std::hash::{BuildHasher, Hash, Hasher};
-            let mut hasher = RandomState::new().build_hasher();
-            std::time::SystemTime::now().hash(&mut hasher);
-            std::time::Duration::from_secs(hasher.finish())
+            use std::hash::BuildHasher;
+            
+            
+            std::time::Duration::from_secs(RandomState::new().hash_one(std::time::SystemTime::now()))
         })
         .as_secs();
 

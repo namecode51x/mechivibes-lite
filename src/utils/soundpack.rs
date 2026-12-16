@@ -80,8 +80,8 @@ pub fn load_soundpack_metadata(soundpack_id: &str) -> Result<SoundpackMetadata, 
         .map_err(|e| format!("Failed to parse config: {}", e))?;
 
     // Check if this is V2 config with multi method and convert to single method
-    if let Some(definition_method) = config.get("definition_method").and_then(|v| v.as_str()) {
-        if definition_method == "multi" {
+    if let Some(definition_method) = config.get("definition_method").and_then(|v| v.as_str())
+        && definition_method == "multi" {
             crate::always_print!("🔄 [CACHE DEBUG] Found V2 multi method config, converting to single method");
             let soundpack_dir = paths::soundpacks::soundpack_dir(soundpack_id);
 
@@ -105,7 +105,6 @@ pub fn load_soundpack_metadata(soundpack_id: &str) -> Result<SoundpackMetadata, 
 
             crate::always_print!("✅ [CACHE DEBUG] Successfully converted to single method");
         }
-    }
 
     // Debug: Check if config has audio_file field
     let audio_file = config.get("audio_file").and_then(|v| v.as_str());
@@ -245,6 +244,6 @@ pub fn load_soundpack_metadata(soundpack_id: &str) -> Result<SoundpackMetadata, 
         },
         can_be_converted: final_validation.can_be_converted,
         // Error tracking - clear error if we successfully loaded metadata
-        last_error: last_error,
+        last_error,
     })
 }

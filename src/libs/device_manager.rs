@@ -22,13 +22,13 @@ struct AlsaErrorSuppressor {
 #[cfg(target_os = "linux")]
 impl AlsaErrorSuppressor {
     fn new() -> Self {
-        use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
+        use std::os::fd::{FromRawFd, OwnedFd};
 
         // Redirect stderr to /dev/null temporarily to suppress ALSA error messages
         // ALSA generates expected errors when probing invalid/misconfigured devices
         unsafe {
             let null_fd = libc::open(
-                b"/dev/null\0".as_ptr() as *const libc::c_char,
+                c"/dev/null".as_ptr(),
                 libc::O_WRONLY
             );
             let stderr_fd = libc::dup(libc::STDERR_FILENO);
@@ -505,21 +505,19 @@ impl DeviceManager {
     /// Get cached output devices (no enumeration - instant)
     pub fn get_cached_output_devices() -> Result<Vec<DeviceInfo>, String> {
         crate::always_print!("📋 [DeviceCache] Returning cached output devices...");
-        if let Some(cache) = CACHED_OUTPUT_DEVICES.get() {
-            if let Ok(devices) = cache.lock() {
+        if let Some(cache) = CACHED_OUTPUT_DEVICES.get()
+            && let Ok(devices) = cache.lock() {
                 crate::always_print!("✅ [DeviceCache] Found {} cached output devices", devices.len());
                 return Ok(devices.clone());
             }
-        }
 
         crate::always_print!("⚠️ [DeviceCache] Cache not initialized, initializing now...");
         Self::initialize_cache();
 
-        if let Some(cache) = CACHED_OUTPUT_DEVICES.get() {
-            if let Ok(devices) = cache.lock() {
+        if let Some(cache) = CACHED_OUTPUT_DEVICES.get()
+            && let Ok(devices) = cache.lock() {
                 return Ok(devices.clone());
             }
-        }
 
         Err("Failed to access device cache".to_string())
     }
@@ -527,21 +525,19 @@ impl DeviceManager {
     /// Get cached input devices (no enumeration - instant)
     pub fn get_cached_input_devices() -> Result<Vec<DeviceInfo>, String> {
         crate::always_print!("📋 [DeviceCache] Returning cached input devices...");
-        if let Some(cache) = CACHED_INPUT_DEVICES.get() {
-            if let Ok(devices) = cache.lock() {
+        if let Some(cache) = CACHED_INPUT_DEVICES.get()
+            && let Ok(devices) = cache.lock() {
                 crate::always_print!("✅ [DeviceCache] Found {} cached input devices", devices.len());
                 return Ok(devices.clone());
             }
-        }
 
         crate::always_print!("⚠️ [DeviceCache] Cache not initialized, initializing now...");
         Self::initialize_cache();
 
-        if let Some(cache) = CACHED_INPUT_DEVICES.get() {
-            if let Ok(devices) = cache.lock() {
+        if let Some(cache) = CACHED_INPUT_DEVICES.get()
+            && let Ok(devices) = cache.lock() {
                 return Ok(devices.clone());
             }
-        }
 
         Err("Failed to access device cache".to_string())
     }
@@ -554,12 +550,11 @@ impl DeviceManager {
         // Refresh output devices
         match manager.get_output_devices() {
             Ok(devices) => {
-                if let Some(cache) = CACHED_OUTPUT_DEVICES.get() {
-                    if let Ok(mut cached) = cache.lock() {
+                if let Some(cache) = CACHED_OUTPUT_DEVICES.get()
+                    && let Ok(mut cached) = cache.lock() {
                         *cached = devices;
                         crate::always_print!("✅ [DeviceCache] Refreshed output devices cache");
                     }
-                }
             }
             Err(e) => {
                 crate::always_print!("❌ [DeviceCache] Failed to refresh output devices: {}", e);
@@ -570,12 +565,11 @@ impl DeviceManager {
         // Refresh input devices
         match manager.get_input_devices() {
             Ok(devices) => {
-                if let Some(cache) = CACHED_INPUT_DEVICES.get() {
-                    if let Ok(mut cached) = cache.lock() {
+                if let Some(cache) = CACHED_INPUT_DEVICES.get()
+                    && let Ok(mut cached) = cache.lock() {
                         *cached = devices;
                         crate::always_print!("✅ [DeviceCache] Refreshed input devices cache");
                     }
-                }
             }
             Err(e) => {
                 crate::always_print!("❌ [DeviceCache] Failed to refresh input devices: {}", e);

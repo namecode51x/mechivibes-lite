@@ -26,28 +26,28 @@ pub fn SoundpackImportModal(
     // Import step tracking
     let current_step = use_signal(|| ImportStep::Idle);
     let error_step = use_signal(|| ImportStep::Idle);
-    let error_message = use_signal(|| String::new());
+    let error_message = use_signal(String::new);
     let success_step = use_signal(|| ImportStep::Idle);
-    let success_message = use_signal(|| String::new());
+    let success_message = use_signal(String::new);
     // Success messages for each step
-    let file_selected_message = use_signal(|| String::new());
-    let installation_success_message = use_signal(|| String::new());
-    let finalization_success_message = use_signal(|| String::new());
+    let file_selected_message = use_signal(String::new);
+    let installation_success_message = use_signal(String::new);
+    let finalization_success_message = use_signal(String::new);
     // Get app state outside the handler
     let app_state = use_app_state();
     let state_trigger = use_state_trigger();
 
     // Reset function to clear all states
     let reset_modal = {
-        let mut is_loading = is_loading.clone();
-        let mut current_step = current_step.clone();
-        let mut error_step = error_step.clone();
-        let mut error_message = error_message.clone();
-        let mut success_step = success_step.clone();
-        let mut success_message = success_message.clone();
-        let mut file_selected_message = file_selected_message.clone();
-        let mut installation_success_message = installation_success_message.clone();
-        let mut finalization_success_message = finalization_success_message.clone();
+        let mut is_loading = is_loading;
+        let mut current_step = current_step;
+        let mut error_step = error_step;
+        let mut error_message = error_message;
+        let mut success_step = success_step;
+        let mut success_message = success_message;
+        let mut file_selected_message = file_selected_message;
+        let mut installation_success_message = installation_success_message;
+        let mut finalization_success_message = finalization_success_message;
 
         Callback::new(move |_| {
             is_loading.set(false);
@@ -64,7 +64,6 @@ pub fn SoundpackImportModal(
 
     // Close button handler with reset
     let handle_close = {
-        let reset_modal = reset_modal.clone();
         move |_| {
             reset_modal.call(());
         }
@@ -72,29 +71,17 @@ pub fn SoundpackImportModal(
     let handle_import_click = {
         let audio_ctx = audio_ctx.clone();
         let app_state = app_state.clone();
-        let state_trigger = state_trigger.clone();
-        let reset_modal = reset_modal.clone();
-        let target_soundpack_type = target_soundpack_type.clone(); // Clone for closure
-        let error_step = error_step.clone();
-        let error_message = error_message.clone();
-        let success_step = success_step.clone();
-        let success_message = success_message.clone();
-        let current_step = current_step.clone();
-        let file_selected_message = file_selected_message.clone();
-        let is_loading = is_loading.clone();
+        let target_soundpack_type = target_soundpack_type; // Clone for closure
         move |_| {
             let audio_ctx = audio_ctx.clone();
             let app_state = app_state.clone();
-            let on_import_success = on_import_success.clone();
-            let state_trigger = state_trigger.clone();
-            let reset_modal = reset_modal.clone();
-            let mut error_step = error_step.clone();
-            let mut error_message = error_message.clone();
-            let mut success_step = success_step.clone();
-            let mut success_message = success_message.clone();
-            let mut current_step = current_step.clone();
-            let mut file_selected_message = file_selected_message.clone();
-            let mut is_loading = is_loading.clone();
+            let mut error_step = error_step;
+            let mut error_message = error_message;
+            let mut success_step = success_step;
+            let mut success_message = success_message;
+            let mut current_step = current_step;
+            let mut file_selected_message = file_selected_message;
+            let mut is_loading = is_loading;
 
             spawn(async move {
                 // Reset modal state before starting import
@@ -356,7 +343,7 @@ pub fn SoundpackImportModal(
               class: "btn btn-sm btn-neutral",
               disabled: *is_loading.read(),
               onclick: handle_import_click,
-              if *is_loading.read() == false {
+              if !*is_loading.read() {
                 FolderArchive { class: "w-4 h-4 mr-2" }
                 "Select file"
               } else {

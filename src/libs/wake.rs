@@ -77,7 +77,7 @@ mod tests {
     /// fail: the wake came from another test's `apply`, not from the channel
     /// under test. A private channel keeps the assertion about the mechanism
     /// and drops the dependence on what every other test in the binary is doing.
-
+    ///
     /// The race the whole design hinges on: a producer announcing work before
     /// the consumer has reached its await. If the permit were dropped instead
     /// of stored, the loop would park on a change it never learns about and

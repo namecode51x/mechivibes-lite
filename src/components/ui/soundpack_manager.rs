@@ -11,8 +11,8 @@ pub fn SoundpackManager(on_import_click: EventHandler<MouseEvent>) -> Element {
     let refreshing_soundpacks = use_signal(|| false);
     let refresh_soundpacks_cache = {
         let audio_ctx_refresh = audio_ctx.clone();
-        let mut refreshing_soundpacks = refreshing_soundpacks.clone();
-        let state_trigger_clone = state_trigger.clone();
+        let mut refreshing_soundpacks = refreshing_soundpacks;
+        let state_trigger_clone = state_trigger;
         Callback::new(move |_| {
             // Prevent multiple concurrent refreshes
             if refreshing_soundpacks() {
@@ -24,9 +24,9 @@ pub fn SoundpackManager(on_import_click: EventHandler<MouseEvent>) -> Element {
             // Set loading state to true
             refreshing_soundpacks.set(true);
             // Clone necessary variables for the async task
-            let mut refreshing_signal = refreshing_soundpacks.clone();
+            let mut refreshing_signal = refreshing_soundpacks;
             let audio_ctx_clone = audio_ctx_refresh.clone();
-            let trigger = state_trigger_clone.clone();
+            let trigger = state_trigger_clone;
 
             // Perform the refresh operation in a separate task to not block the UI
             spawn(async move {

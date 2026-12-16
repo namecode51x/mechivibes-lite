@@ -166,8 +166,10 @@ mod tests {
     use std::time::Duration;
 
     /// The queue and its pending wake are process-global, so the tests that
-    /// assert on them must not overlap.
-    static SERIALISE: Mutex<()> = Mutex::new(());
+    /// assert on them must not overlap. Async-aware, because every test holds
+    /// its guard across `await` points and a std mutex there would park a
+    /// runtime worker thread while another test waits on the lock.
+    static SERIALISE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
     /// Leaves an empty queue and a parked consumer, which is the state every
     /// test wants to start from - a wake left behind by the previous test
@@ -182,7 +184,7 @@ mod tests {
 
     #[tokio::test]
     async fn messages_are_handed_out_oldest_first() {
-        let _serialised = SERIALISE.lock().unwrap_or_else(|e| e.into_inner());
+        let _serialised = SERIALISE.lock().await;
         start_clean().await;
 
         assert!(next().is_none(), "a clean queue has nothing to give");
@@ -200,7 +202,7 @@ mod tests {
 
     #[tokio::test]
     async fn a_message_wakes_the_window() {
-        let _serialised = SERIALISE.lock().unwrap_or_else(|e| e.into_inner());
+        let _serialised = SERIALISE.lock().await;
         start_clean().await;
 
         push(Pending::TrayUpdate);
@@ -215,7 +217,7 @@ mod tests {
     /// the poll loop this module replaced, wearing a different hat.
     #[tokio::test]
     async fn an_empty_queue_does_not_wake_anyone() {
-        let _serialised = SERIALISE.lock().unwrap_or_else(|e| e.into_inner());
+        let _serialised = SERIALISE.lock().await;
         start_clean().await;
 
         let woken = tokio::time::timeout(Duration::from_millis(100), wait()).await;

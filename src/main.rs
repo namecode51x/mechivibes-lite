@@ -10,7 +10,6 @@ use dioxus::desktop::{ Config, LogicalSize, WindowBuilder };
 use dioxus::prelude::*;
 use utils::constants::{ APP_NAME };
 use libs::ui;
-use libs::window_manager::WINDOW_MANAGER;
 use libs::input_manager::{ init_window_focus_state_with_value, get_window_focus_state };
 
 // Platform-specific icon files for optimal quality

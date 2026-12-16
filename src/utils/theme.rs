@@ -12,7 +12,7 @@ static THEMES_CONFIG: Lazy<Arc<Mutex<ThemesConfig>>> = Lazy::new(||
 static REFRESH_TRIGGER: GlobalSignal<u32> = Signal::global(|| 0);
 
 /// Hook for accessing and updating themes configuration
-pub fn use_themes() -> (Signal<ThemesConfig>, Rc<dyn Fn(Box<dyn FnOnce(&mut ThemesConfig)>)>) {
+pub fn use_themes() -> (Signal<ThemesConfig>, crate::utils::config::StateUpdater<ThemesConfig>) {
     // Load initial themes config
     let mut themes = use_signal(|| THEMES_CONFIG.lock().unwrap().clone());
 
@@ -27,7 +27,7 @@ pub fn use_themes() -> (Signal<ThemesConfig>, Rc<dyn Fn(Box<dyn FnOnce(&mut Them
         // Update the global static config
         {
             let mut config_guard = THEMES_CONFIG.lock().unwrap();
-            updater(&mut *config_guard);
+            updater(&mut config_guard);
 
             if let Err(e) = config_guard.save() {
                 crate::always_eprint!("❌ Failed to save themes: {}", e);

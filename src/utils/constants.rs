@@ -1,6 +1,5 @@
 /// Application constants used throughout the application
 /// This file centralizes all application naming and branding constants
-
 /// The display name of the application (with proper casing)
 pub const APP_NAME: &str = "MechVibes Super Lite";
 

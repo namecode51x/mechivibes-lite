@@ -1,5 +1,4 @@
 /// Platform-related utility functions
-
 /// Get the current platform identifier
 pub fn get_platform() -> String {
     if cfg!(target_os = "windows") {

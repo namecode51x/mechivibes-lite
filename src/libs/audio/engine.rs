@@ -623,8 +623,8 @@ fn run_engine(
                 }
             }
             recv(keyboard_rx) -> msg => {
-                if let Ok(raw) = msg {
-                    if let Some((code, down)) = parse_input_event(&raw) {
+                if let Ok(raw) = msg
+                    && let Some((code, down)) = parse_input_event(&raw) {
                         crate::libs::trace::record(crate::libs::trace::Point::EngineDequeue, &code, 0.0);
                         crate::libs::trace::time(crate::libs::trace::Point::PlayedSound, &code, || {
                             state.handle_key_event(&code, down);
@@ -632,24 +632,21 @@ fn run_engine(
                         crate::libs::trace::record(crate::libs::trace::Point::UiEventSent, &code, 0.0);
                         emit(&event_tx, if down { UiEvent::KeyDown(code) } else { UiEvent::KeyUp(code) });
                     }
-                }
             }
             recv(mouse_rx) -> msg => {
-                if let Ok(raw) = msg {
-                    if let Some((code, down)) = parse_input_event(&raw) {
+                if let Ok(raw) = msg
+                    && let Some((code, down)) = parse_input_event(&raw) {
                         state.handle_mouse_event(&code, down);
                     }
-                }
             }
             recv(hotkey_rx) -> msg => {
-                if let Ok(command) = msg {
-                    if command == "TOGGLE_SOUND" {
+                if let Ok(command) = msg
+                    && command == "TOGGLE_SOUND" {
                         // Adopt the persisted value rather than negating the
                         // cached one, so the engine can't drift out of sync
                         // with config if the two ever disagree.
                         state.sound_enabled = handle_toggle_sound();
                     }
-                }
             }
         }
     }

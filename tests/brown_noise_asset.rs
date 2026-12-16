@@ -88,7 +88,8 @@ fn measured_slope_per_octave(samples: &[i16], sample_rate: u32) -> f64 {
         // Goertzel: power at frequency f over the whole signal.
         let w = 2.0 * std::f64::consts::PI * f / sample_rate as f64;
         let coeff = 2.0 * w.cos();
-        let (mut s0, mut s1, mut s2) = (0.0f64, 0.0f64, 0.0f64);
+        let (mut s0, mut s1, mut s2);
+        (s1, s2) = (0.0f64, 0.0f64);
         for &x in samples.iter() {
             let x = x as f64 / 32768.0;
             s0 = x + coeff * s1 - s2;

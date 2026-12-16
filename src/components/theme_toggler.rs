@@ -327,8 +327,6 @@ fn ThemeCreatorModal(props: ThemeCreatorModalProps) -> Element {
 
     let is_editing = props.editing_theme_id.read().is_some();
     let on_save = {
-        let theme_name = theme_name.clone();
-        let theme_css = theme_css.clone();
         let update_themes = update_themes.clone();
         let mut editing_theme_id = props.editing_theme_id;
 

@@ -74,12 +74,11 @@ pub fn get_soundpack_id_from_zip(file_path: &str) -> Result<String, String> {
                 .map_err(|e| format!("Failed to parse config.json: {}", e))?;
 
             // Check if the config already contains an ID field
-            if let Some(id) = config.get("id").and_then(|v| v.as_str()) {
-                if !id.trim().is_empty() {
+            if let Some(id) = config.get("id").and_then(|v| v.as_str())
+                && !id.trim().is_empty() {
                     validate_soundpack_id(id)?;
                     return Ok(id.to_string());
                 }
-            }
 
             // If no ID in config, generate a UUID-based ID
             return Ok(format!("imported-{}", Uuid::new_v4()));
@@ -145,11 +144,10 @@ pub fn extract_and_install_soundpack_with_type(
         .to_string();
 
     // Extract ID from config content only
-    if let Some(id) = config.get("id").and_then(|v| v.as_str()) {
-        if !id.trim().is_empty() {
+    if let Some(id) = config.get("id").and_then(|v| v.as_str())
+        && !id.trim().is_empty() {
             soundpack_id = id.to_string();
         }
-    }
 
     // If no ID in config, generate a UUID-based ID
     if soundpack_id.is_empty() {
@@ -235,15 +233,14 @@ pub fn extract_and_install_soundpack_with_type(
 
 fn determine_soundpack_type(config: &serde_json::Value) -> bool {
     // Check for explicit type field
-    if let Some(soundpack_type) = config.get("type") {
-        if let Some(type_str) = soundpack_type.as_str() {
+    if let Some(soundpack_type) = config.get("type")
+        && let Some(type_str) = soundpack_type.as_str() {
             return type_str == "mouse";
         }
-    }
 
     // Check if defs contain mouse-specific keys
-    if let Some(defs) = config.get("defs") {
-        if let Some(defs_obj) = defs.as_object() {
+    if let Some(defs) = config.get("defs")
+        && let Some(defs_obj) = defs.as_object() {
             for key in defs_obj.keys() {
                 if
                     key.starts_with("Mouse") ||
@@ -254,7 +251,6 @@ fn determine_soundpack_type(config: &serde_json::Value) -> bool {
                 }
             }
         }
-    }
 
     // Default to keyboard
     false

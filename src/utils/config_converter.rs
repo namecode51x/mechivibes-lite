@@ -28,11 +28,10 @@ fn get_duration_with_symphonia(file_path: &str) -> Result<f64, Box<dyn std::erro
     let mss = MediaSourceStream::new(Box::new(file), Default::default());
 
     let mut hint = Hint::new();
-    if let Some(extension) = std::path::Path::new(file_path).extension() {
-        if let Some(ext_str) = extension.to_str() {
+    if let Some(extension) = std::path::Path::new(file_path).extension()
+        && let Some(ext_str) = extension.to_str() {
             hint.with_extension(ext_str);
         }
-    }
 
     let meta_opts: MetadataOptions = Default::default();
     let fmt_opts: FormatOptions = Default::default();
@@ -49,23 +48,21 @@ fn get_duration_with_symphonia(file_path: &str) -> Result<f64, Box<dyn std::erro
         .ok_or("No supported audio tracks found")?;
 
     // Try to get duration from metadata first
-    if let Some(time_base) = &track.codec_params.time_base {
-        if let Some(n_frames) = track.codec_params.n_frames {
+    if let Some(time_base) = &track.codec_params.time_base
+        && let Some(n_frames) = track.codec_params.n_frames {
             let duration_seconds =
                 ((n_frames as f64) * (time_base.numer as f64)) / (time_base.denom as f64);
             let duration_ms = duration_seconds * 1000.0;
             return Ok(duration_ms);
         }
-    }
 
     // If metadata doesn't have duration, estimate from sample rate
-    if let Some(sample_rate) = track.codec_params.sample_rate {
-        if let Some(n_frames) = track.codec_params.n_frames {
+    if let Some(sample_rate) = track.codec_params.sample_rate
+        && let Some(n_frames) = track.codec_params.n_frames {
             let duration_seconds = (n_frames as f64) / (sample_rate as f64);
             let duration_ms = duration_seconds * 1000.0;
             return Ok(duration_ms);
         }
-    }
 
     // Fallback: use default duration
     Ok(100.0)
@@ -91,11 +88,11 @@ pub fn convert_v1_to_v2(
     let soundpack_dir = if let Some(dir) = soundpack_dir {
         dir
     } else {
-        let inferred_dir = Path::new(v1_config_path)
+        
+        Path::new(v1_config_path)
             .parent()
             .and_then(|p| p.to_str())
-            .ok_or("Could not determine soundpack directory")?;
-        inferred_dir
+            .ok_or("Could not determine soundpack directory")?
     };
 
     // Read the V1 config
@@ -166,9 +163,9 @@ pub fn convert_v1_to_v2(
             sorted_keys.sort_by_key(|k| k.parse::<u32>().unwrap_or(0));
 
             for key in sorted_keys {
-                if let Some(value) = defines.get(key) {
-                    if let Some(filename) = value.as_str() {
-                        if
+                if let Some(value) = defines.get(key)
+                    && let Some(filename) = value.as_str()
+                        &&
                             !filename.is_empty() &&
                             filename != "null" &&
                             !seen_files.contains(filename)
@@ -177,8 +174,6 @@ pub fn convert_v1_to_v2(
                             audio_files_ordered.push(filename.to_string());
                             seen_files.insert(filename.to_string());
                         }
-                    }
-                }
             }
         }
 
@@ -193,7 +188,7 @@ pub fn convert_v1_to_v2(
             concatenate_audio_files_with_timing(
                 &audio_files_ordered,
                 soundpack_dir,
-                &concat_filename
+                concat_filename
             )
         {
             Ok(timing_info) => timing_info,
@@ -381,8 +376,8 @@ pub fn convert_v1_to_v2(
             crate::always_print!("🔧 Processing V1 single method defines");
 
             for (iohook_code, value) in defines {
-                if let Some((iohook_num, _)) = iohook_code_and_press(iohook_code) {
-                    if let Some(key_name) = key_mappings.get(&iohook_num) {
+                if let Some((iohook_num, _)) = iohook_code_and_press(iohook_code)
+                    && let Some(key_name) = key_mappings.get(&iohook_num) {
                         let mut key_def = Map::new();
 
                         // For single method, use timing from defines
@@ -414,7 +409,6 @@ pub fn convert_v1_to_v2(
                             crate::always_print!("   ⚠️ Key '{}' has invalid timing format", key_name);
                         }
                     }
-                }
             }
         }
     }
@@ -444,12 +438,11 @@ pub fn convert_v2_multi_to_single(
     let mut config: Value = serde_json::from_str(&content)?;
 
     // Check if this is already single method
-    if let Some(definition_method) = config.get("definition_method").and_then(|v| v.as_str()) {
-        if definition_method == "single" {
+    if let Some(definition_method) = config.get("definition_method").and_then(|v| v.as_str())
+        && definition_method == "single" {
             crate::always_print!("✅ Already using single method, no conversion needed");
             return Ok(());
         }
-    }
 
     crate::always_print!("🔧 Converting from multi method to single method");
 
@@ -457,12 +450,11 @@ pub fn convert_v2_multi_to_single(
     let mut audio_file_usage = std::collections::HashMap::new();
     if let Some(definitions) = config.get("definitions").and_then(|d| d.as_object()) {
         for (key_name, key_def) in definitions {
-            if let Some(key_obj) = key_def.as_object() {
-                if let Some(audio_file) = key_obj.get("audio_file").and_then(|v| v.as_str()) {
+            if let Some(key_obj) = key_def.as_object()
+                && let Some(audio_file) = key_obj.get("audio_file").and_then(|v| v.as_str()) {
                     *audio_file_usage.entry(audio_file.to_string()).or_insert(0) += 1;
                     crate::always_print!("🔍 Key '{}' uses audio file: {}", key_name, audio_file);
                 }
-            }
         }
     }
     // Find the most commonly used audio file
@@ -782,11 +774,10 @@ fn load_audio_file_samples(
     let mss = MediaSourceStream::new(Box::new(file), Default::default());
 
     let mut hint = Hint::new();
-    if let Some(extension) = Path::new(file_path).extension() {
-        if let Some(ext_str) = extension.to_str() {
+    if let Some(extension) = Path::new(file_path).extension()
+        && let Some(ext_str) = extension.to_str() {
             hint.with_extension(ext_str);
         }
-    }
 
     let meta_opts: MetadataOptions = Default::default();
     let fmt_opts: FormatOptions = Default::default();
@@ -811,13 +802,7 @@ fn load_audio_file_samples(
     let mut samples = Vec::new();
     let mut sample_buf = None;
 
-    loop {
-        let packet = match format.next_packet() {
-            Ok(packet) => packet,
-            Err(_) => {
-                break;
-            }
-        };
+    while let Ok(packet) = format.next_packet() {
 
         if packet.track_id() != track_id {
             continue;

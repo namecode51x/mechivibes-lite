@@ -216,11 +216,10 @@ pub fn start_unified_input_listener(
 
                         // If focus state is provided, only send keyboard events when UNFOCUSED
                         // This prevents duplicate events with the focused_input_listener
-                        if let Some(ref focus_state) = is_focused {
-                            if *focus_state.lock().unwrap() {
+                        if let Some(ref focus_state) = is_focused
+                            && *focus_state.lock().unwrap() {
                                 return; // Window is focused, skip keyboard event (focused_input_listener handles it)
                             }
-                        }
 
                         // Check if key is already pressed
                         let mut pressed = pressed_keys.lock().unwrap();
@@ -259,11 +258,10 @@ pub fn start_unified_input_listener(
                         }
 
                         // If focus state is provided, only send keyboard events when UNFOCUSED
-                        if let Some(ref focus_state) = is_focused {
-                            if *focus_state.lock().unwrap() {
+                        if let Some(ref focus_state) = is_focused
+                            && *focus_state.lock().unwrap() {
                                 return; // Window is focused, skip keyboard event
                             }
-                        }
 
                         // Remove key from pressed set
                         let mut pressed = pressed_keys.lock().unwrap();
@@ -279,11 +277,10 @@ pub fn start_unified_input_listener(
                     // evdev reads the pointer straight from /dev/input on
                     // Wayland; rdev's XRecord path would only duplicate the
                     // clicks it already reported.
-                    if let Some(ref active) = evdev_active {
-                        if active.load(std::sync::atomic::Ordering::Relaxed) {
+                    if let Some(ref active) = evdev_active
+                        && active.load(std::sync::atomic::Ordering::Relaxed) {
                             return;
                         }
-                    }
 
                     let button_code = map_button_to_code(button);
                     if !button_code.is_empty() && button_code != "MouseUnknown" {
@@ -320,11 +317,10 @@ pub fn start_unified_input_listener(
                     }
                 }
                 EventType::ButtonRelease(button) => {
-                    if let Some(ref active) = evdev_active {
-                        if active.load(std::sync::atomic::Ordering::Relaxed) {
+                    if let Some(ref active) = evdev_active
+                        && active.load(std::sync::atomic::Ordering::Relaxed) {
                             return;
                         }
-                    }
 
                     let button_code = map_button_to_code(button);
                     if !button_code.is_empty() && button_code != "MouseUnknown" {
@@ -340,11 +336,9 @@ pub fn start_unified_input_listener(
                 }
                 // Skip mouse wheel events for now
                 EventType::Wheel { delta_x: _, delta_y: _ } => {
-                    if let Some(ref active) = evdev_active {
-                        if active.load(std::sync::atomic::Ordering::Relaxed) {
-                            return;
+                    if let Some(ref active) = evdev_active
+                        && active.load(std::sync::atomic::Ordering::Relaxed) {
                         }
-                    }
 
                     // let wheel_event = if delta_y > 0 {
                     //     "MouseWheelUp"

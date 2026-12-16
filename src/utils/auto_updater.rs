@@ -550,11 +550,10 @@ fn set_update_stage(stage: UpdateStage) {
 /// second click while a transfer is still running, and resetting out of
 /// `Ready` would throw away a verified installer.
 pub fn clear_failed_update() {
-    if let Ok(mut guard) = UPDATE_STAGE.lock() {
-        if matches!(*guard, UpdateStage::Failed { .. }) {
+    if let Ok(mut guard) = UPDATE_STAGE.lock()
+        && matches!(*guard, UpdateStage::Failed { .. }) {
             *guard = UpdateStage::Idle;
         }
-    }
 }
 
 /// Downloads and verifies the installer for `update_info`.
@@ -1306,7 +1305,7 @@ mod tests {
                 );
                 assert!(!info.latest_version.is_empty(), "a tag must have parsed");
                 assert!(
-                    info.release_notes.map_or(false, |n| n.starts_with("https://")),
+                    info.release_notes.is_some_and(|n| n.starts_with("https://")),
                     "the notes link must be a URL"
                 );
             }

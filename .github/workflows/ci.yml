@@ -143,9 +143,8 @@ jobs:
       # --- the same steps as a local build ------------------------------------
       # Compile and test in the release profile first, so a broken build fails
       # before anything is packaged and the package build reuses these
-      # artifacts. No `clippy -D warnings` on purpose - the repo has pre-existing
-      # clippy warnings unrelated to release correctness; gating on them would
-      # make every build red until that debt is paid down separately.
+      # artifacts. The same script runs clippy with `-D warnings` (dead code
+      # excepted - what reads as dead differs per platform).
       - name: Verify toolchain, check and test (release profile)
         shell: bash
         run: bash scripts/ci-check.sh --release

@@ -49,11 +49,10 @@ static AMBIANCE_ENGINE_TX: std::sync::OnceLock<
 static GLOBAL_AMBIANCE_PLAYER_STATE: std::sync::OnceLock<Arc<Mutex<AmbiancePlayerState>>> = std::sync::OnceLock::new();
 
 fn send_engine_command(command: AmbianceEngineCommand) {
-    if let Some(tx_slot) = AMBIANCE_ENGINE_TX.get() {
-        if let Some(tx) = tx_slot.lock().unwrap().as_ref() {
+    if let Some(tx_slot) = AMBIANCE_ENGINE_TX.get()
+        && let Some(tx) = tx_slot.lock().unwrap().as_ref() {
             let _ = tx.send(command);
         }
-    }
 }
 
 /// Switches the ambiance player's shared output device at runtime (`None` =
@@ -113,11 +112,10 @@ fn build_ambiance_sink(
 fn open_stream(device_id: Option<&str>) -> Result<(OutputStream, OutputStreamHandle), String> {
     if let Some(id) = device_id {
         let device_manager = DeviceManager::new();
-        if let Ok(Some(device)) = device_manager.get_output_device_by_id(id) {
-            if let Ok(pair) = rodio::OutputStream::try_from_device(&device) {
+        if let Ok(Some(device)) = device_manager.get_output_device_by_id(id)
+            && let Ok(pair) = rodio::OutputStream::try_from_device(&device) {
                 return Ok(pair);
             }
-        }
         crate::always_eprint!("❌ [Ambiance] Failed to open device {}, falling back to default", id);
     }
     rodio::OutputStream
@@ -290,11 +288,10 @@ pub fn initialize_global_ambiance_player_state() {
 
 // Update global ambiance player state
 pub fn update_global_ambiance_player_state<F>(f: F) where F: FnOnce(&mut AmbiancePlayerState) {
-    if let Some(state_ref) = GLOBAL_AMBIANCE_PLAYER_STATE.get() {
-        if let Ok(mut state_lock) = state_ref.lock() {
-            f(&mut *state_lock);
+    if let Some(state_ref) = GLOBAL_AMBIANCE_PLAYER_STATE.get()
+        && let Ok(mut state_lock) = state_ref.lock() {
+            f(&mut state_lock);
         }
-    }
 }
 
 // Get a copy of global ambiance player state
@@ -533,8 +530,8 @@ impl AmbiancePlayerState {
         } else {
             // Start the sound
             self.active_sounds.insert(sound_id.clone(), 0.5); // Default volume 50%
-            if self.is_playing && !self.is_muted {
-                if let Some(sound) = self.get_sound_by_id(&sound_id) {
+            if self.is_playing && !self.is_muted
+                && let Some(sound) = self.get_sound_by_id(&sound_id) {
                     let effective_volume = 0.5 * self.global_volume;
                     let _ = play_ambiance_sound(
                         sound_id.clone(),
@@ -542,7 +539,6 @@ impl AmbiancePlayerState {
                         effective_volume
                     );
                 }
-            }
         }
         self.save_config();
     }

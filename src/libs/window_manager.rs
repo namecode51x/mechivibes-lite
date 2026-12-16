@@ -40,11 +40,10 @@ impl WindowManager {
     /// blocked thread for every source the window reacts to, rather than a
     /// timer walking each of them (see `components/window_controller.rs`).
     pub fn send_action(&self, action: WindowAction) -> bool {
-        if let Ok(sender_guard) = self.action_sender.lock() {
-            if let Some(sender) = sender_guard.as_ref() {
+        if let Ok(sender_guard) = self.action_sender.lock()
+            && let Some(sender) = sender_guard.as_ref() {
                 return sender.send(action).is_ok();
             }
-        }
         false
     }
 
@@ -81,4 +80,4 @@ impl WindowManager {
     }
 }
 
-pub static WINDOW_MANAGER: Lazy<WindowManager> = Lazy::new(|| WindowManager::new());
+pub static WINDOW_MANAGER: Lazy<WindowManager> = Lazy::new(WindowManager::new);

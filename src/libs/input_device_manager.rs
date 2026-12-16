@@ -1,6 +1,4 @@
 use std::collections::HashMap;
-use std::ptr::null_mut;
-use std::ffi::OsString;
 
 #[cfg(windows)]
 use std::os::windows::ffi::OsStringExt;
@@ -233,11 +231,10 @@ impl InputDeviceManager {
     }
     fn extract_device_name(&self, device_path: &str) -> String {
         // Try to get friendly name from Windows Registry first
-        if let Ok(friendly_name) = self.get_friendly_device_name(device_path) {
-            if !friendly_name.is_empty() && friendly_name != "Unknown Device" {
+        if let Ok(friendly_name) = self.get_friendly_device_name(device_path)
+            && !friendly_name.is_empty() && friendly_name != "Unknown Device" {
                 return friendly_name;
             }
-        }
 
         // Fallback to extracting info from device path
         if device_path.contains("VID_") && device_path.contains("PID_") {

@@ -36,3 +36,12 @@ cargo check --locked --all-targets ${PROFILE_FLAG[@]+"${PROFILE_FLAG[@]}"}
 # gates, so each OS runs its own subset.
 echo "=== cargo test ==="
 cargo test --locked ${PROFILE_FLAG[@]+"${PROFILE_FLAG[@]}"}
+
+# Clippy lints the whole tree, this crate's code included, and every warning is
+# an error. The one exception is `dead_code`: what looks dead depends on the
+# target OS (code used only by the Windows Raw Input worker reads as dead on
+# Linux and macOS), so denying it here would gate each platform on another
+# platform's view of the tree. The clippy debt this gate was waiting on was
+# paid down in 261216; any new warning now breaks the build.
+echo "=== cargo clippy ==="
+cargo clippy --locked --all-targets ${PROFILE_FLAG[@]+"${PROFILE_FLAG[@]}"} -- -D warnings -A dead_code

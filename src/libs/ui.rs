@@ -40,7 +40,7 @@ pub fn app() -> Element {
 
 
     // Create global keyboard state using signals
-    let keyboard_state = use_signal(|| KeyboardState::new());
+    let keyboard_state = use_signal(KeyboardState::new);
 
     // Provide the keyboard state context to all child components
     use_context_provider(|| keyboard_state);
@@ -89,12 +89,11 @@ pub fn app() -> Element {
         use dioxus::desktop::tao::event::WindowEvent;
 
         use_wry_event_handler(move |event, _target| {
-            if let TaoEvent::WindowEvent { event: window_event, .. } = event {
-                // Check for focus events using proper pattern matching
-                if let WindowEvent::Focused(focused) = window_event {
-                    // Update global focus state
-                    set_window_focus(*focused);
-                }
+            if let TaoEvent::WindowEvent {
+                event: WindowEvent::Focused(focused),
+                ..
+            } = event {
+                set_window_focus(*focused);
             }
         });
     }
@@ -358,9 +357,9 @@ pub fn app() -> Element {
             let image_path = custom_images_dir.join(filename);
 
             // Security: Ensure the resolved path is still within custom_images_dir
-            if let Ok(canonical_path) = image_path.canonicalize() {
-                if let Ok(canonical_base) = custom_images_dir.canonicalize() {
-                    if !canonical_path.starts_with(&canonical_base) {
+            if let Ok(canonical_path) = image_path.canonicalize()
+                && let Ok(canonical_base) = custom_images_dir.canonicalize()
+                    && !canonical_path.starts_with(&canonical_base) {
                         let error_response = Response::builder()
                             .status(403)
                             .body(Vec::new())
@@ -368,8 +367,6 @@ pub fn app() -> Element {
                         response.respond(error_response);
                         return;
                     }
-                }
-            }
 
             if image_path.exists() {
                 // Read the file and determine content type
