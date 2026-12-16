@@ -224,7 +224,7 @@ pub fn start_unified_input_listener(
 
                         // Check if key is already pressed
                         let mut pressed = pressed_keys.lock().unwrap();
-                        if pressed.contains(&key_code.to_string()) {
+                        if pressed.contains(key_code) {
                             return; // Key already pressed, ignore
                         }
                         pressed.insert(key_code.to_string());
@@ -267,7 +267,7 @@ pub fn start_unified_input_listener(
 
                         // Remove key from pressed set
                         let mut pressed = pressed_keys.lock().unwrap();
-                        pressed.remove(&key_code.to_string());
+                        pressed.remove(key_code);
                         drop(pressed);
 
                         let _ = keyboard_tx.send(format!("UP:{}", key_code));
@@ -292,7 +292,7 @@ pub fn start_unified_input_listener(
 
                         // Check if button is already pressed
                         let mut pressed = pressed_buttons.lock().unwrap();
-                        if pressed.contains(&button_code.to_string()) {
+                        if pressed.contains(button_code) {
                             return; // Button already pressed, ignore
                         }
                         pressed.insert(button_code.to_string());
@@ -332,7 +332,7 @@ pub fn start_unified_input_listener(
 
                         // Remove button from pressed set
                         let mut pressed = pressed_buttons.lock().unwrap();
-                        pressed.remove(&button_code.to_string());
+                        pressed.remove(button_code);
                         drop(pressed);
 
                         let _ = mouse_tx.send(format!("UP:{}", button_code));
