@@ -69,7 +69,7 @@ pub fn WindowController() -> Element {
     // 50 ms timer (window actions, tray refresh requests, tray clicks). Started
     // during render rather than in an effect so the window-action sender is
     // installed as early as possible - a second app launch retries against it.
-    use_hook(|| window_pump::ensure_started());
+    use_hook(window_pump::ensure_started);
 
     // Create a signal to hold the tray manager
     let mut tray_manager = use_signal(|| None::<TrayManager>);
@@ -92,7 +92,7 @@ pub fn WindowController() -> Element {
     // nothing here rather than waking twenty times a second to find out.
     use_effect(move || {
         let window_clone = window.clone();
-        let mut tray_manager_clone = tray_manager.clone();
+        let mut tray_manager_clone = tray_manager;
         let audio_ctx = audio_ctx.clone();
         let update_config = update_config.clone();
 
@@ -154,11 +154,10 @@ pub fn WindowController() -> Element {
                                 );
                                 // Update tray menu to reflect new state
                                 tray_manager_clone.with_mut(|tray_opt| {
-                                    if let Some(tray) = tray_opt {
-                                        if let Err(e) = tray.update_menu() {
+                                    if let Some(tray) = tray_opt
+                                        && let Err(e) = tray.update_menu() {
                                             always_eprint!("❌ Failed to update tray menu: {}", e);
                                         }
-                                    }
                                 });
                             }
                             crate::libs::tray::TrayMessage::OpenGitHub => {

@@ -15,7 +15,7 @@ pub fn start_evdev_keyboard_listener(
 ) {
     crate::always_print!("🔍 [evdev] start_evdev_keyboard_listener() called - spawning thread");
     thread::spawn(move || {
-        use evdev::{Device, EventType, KeyCode};
+        use evdev::{EventType, KeyCode};
 
         crate::always_print!("🔍 [evdev] Thread started - initializing keyboard listener");
         crate::always_print!("🔍 [evdev] Current user: {:?}", std::env::var("USER"));
@@ -43,7 +43,7 @@ pub fn start_evdev_keyboard_listener(
             return;
         }
 
-        for (path, mut device) in devices {
+        for (path, device) in devices {
             // Check if device has keyboard capabilities
             if device.supported_keys().is_some() {
                 crate::always_print!("🔍 [evdev] Found keyboard device: {:?} - {}", path.display(), device.name().unwrap_or("Unknown"));

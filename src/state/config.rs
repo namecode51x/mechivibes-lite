@@ -298,11 +298,10 @@ impl AppConfig {
         let config_path = paths::data::config_json();
 
         // Ensure data directory exists
-        if let Some(parent) = config_path.parent() {
-            if let Err(_) = path::ensure_directory_exists(parent) {
+        if let Some(parent) = config_path.parent()
+            && path::ensure_directory_exists(parent).is_err() {
                 crate::always_eprint!("⚠️  Could not create data directory");
             }
-        }
 
         debug_print!("📖 Loading config from: {}", config_path.display());
 
@@ -347,8 +346,8 @@ impl AppConfig {
                 // `get_or_init`. Nothing reachable from here may call
                 // `config_writer::current()` either - that would re-enter the
                 // initialising `OnceLock` and deadlock.
-                if let Some(device_id) = config.selected_audio_device.clone() {
-                    if crate::libs::device_manager::is_legacy_index_device_id(&device_id) {
+                if let Some(device_id) = config.selected_audio_device.clone()
+                    && crate::libs::device_manager::is_legacy_index_device_id(&device_id) {
                         crate::always_print!(
                             "🔄 Dropping index-based audio device {}: reverting to system default",
                             device_id
@@ -356,7 +355,6 @@ impl AppConfig {
                         config.selected_audio_device = None;
                         config_updated = true;
                     }
-                }
 
                 // Sync auto_start with actual registry state
                 let actual_auto_start = crate::utils::auto_startup::get_auto_startup_state();
@@ -551,10 +549,8 @@ mod tests {
     /// is already present in the struct that gets written back.
     #[test]
     fn reloading_before_mutating_preserves_a_concurrent_change() {
-        let mut on_disk = AppConfig::default();
-
         // User mutes first.
-        on_disk.enable_sound = false;
+        let on_disk = AppConfig { enable_sound: false, ..Default::default() };
 
         // Volume path re-reads *now* rather than reusing an older copy.
         let mut fresh = on_disk.clone();

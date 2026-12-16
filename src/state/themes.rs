@@ -37,11 +37,10 @@ impl ThemesConfig {
         let themes_path = paths::data::themes_json();
 
         // Ensure data directory exists
-        if let Some(parent) = themes_path.parent() {
-            if let Err(e) = path::ensure_directory_exists(parent) {
+        if let Some(parent) = themes_path.parent()
+            && let Err(e) = path::ensure_directory_exists(parent) {
                 crate::always_eprint!("Warning: Could not create themes data directory: {}", e);
             }
-        }
 
         match data::load_json_from_file::<ThemesConfig>(&themes_path) {
             Ok(config) => {
@@ -156,7 +155,7 @@ impl ThemesConfig {
 
     pub fn list_themes(&self) -> Vec<&CustomThemeData> {
         let mut themes: Vec<&CustomThemeData> = self.custom_themes.values().collect();
-        themes.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
+        themes.sort_by_key(|theme| std::cmp::Reverse(theme.updated_at));
         // Sort by most recently updated
         themes
     }

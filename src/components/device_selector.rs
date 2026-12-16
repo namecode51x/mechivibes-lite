@@ -71,12 +71,12 @@ pub struct DeviceSelectorProps {
 #[component]
 pub fn DeviceSelector(props: DeviceSelectorProps) -> Element {
     let (config, update_config) = use_config();
-    let audio_devices = use_signal(|| Vec::<DeviceInfo>::new());
-    let input_devices = use_signal(|| Vec::<InputDeviceInfo>::new());
+    let audio_devices = use_signal(Vec::<DeviceInfo>::new);
+    let input_devices = use_signal(Vec::<InputDeviceInfo>::new);
     let is_loading = use_signal(|| false);
     let has_loaded = use_signal(|| false); // Track if devices have been loaded at least once
     let error_message = use_signal(String::new);
-    let device_status = use_signal(|| std::collections::HashMap::<String, bool>::new());
+    let device_status = use_signal(std::collections::HashMap::<String, bool>::new);
 
     // Get current selected/enabled devices
     let current_selection = use_memo(move || {
@@ -103,11 +103,11 @@ pub fn DeviceSelector(props: DeviceSelectorProps) -> Element {
 
     // Load devices from cache (audio) or fresh (input devices)
     let load_cached_devices = {
-        let mut audio_devices = audio_devices.clone();
-        let mut input_devices = input_devices.clone();
-        let mut is_loading = is_loading.clone();
-        let mut has_loaded = has_loaded.clone();
-        let mut error_message = error_message.clone();
+        let mut audio_devices = audio_devices;
+        let mut input_devices = input_devices;
+        let mut is_loading = is_loading;
+        let mut has_loaded = has_loaded;
+        let mut error_message = error_message;
         let device_type = props.device_type;
 
         use_callback(move |_| {
@@ -161,7 +161,7 @@ pub fn DeviceSelector(props: DeviceSelectorProps) -> Element {
 
     // Refresh device cache (re-enumerate)
     let refresh_device_cache = {
-        let load_cached = load_cached_devices.clone();
+        let load_cached = load_cached_devices;
         let device_type = props.device_type;
 
         use_callback(move |_| {
@@ -235,7 +235,7 @@ pub fn DeviceSelector(props: DeviceSelectorProps) -> Element {
 
     // Test device status (only for audio devices)
     let test_device_status = {
-        let mut device_status = device_status.clone();
+        let mut device_status = device_status;
         let device_type = props.device_type;
 
         use_callback(move |device_id: String| {
@@ -266,7 +266,6 @@ pub fn DeviceSelector(props: DeviceSelectorProps) -> Element {
     let handle_device_action = {
         let update_config = update_config.clone();
         let device_type = props.device_type;
-        let test_device_status = test_device_status.clone();
         let audio_ctx = audio_ctx.clone();
 
         use_callback(move |device_id: String| {
@@ -372,11 +371,10 @@ pub fn DeviceSelector(props: DeviceSelectorProps) -> Element {
     let show_error_status = use_memo(move || {
         if props.device_type == DeviceType::AudioOutput {
             let (selected_device, _) = current_selection();
-            if let Some(current) = selected_device {
-                if let Some(status) = device_status().get(&current) {
+            if let Some(current) = selected_device
+                && let Some(status) = device_status().get(&current) {
                     return !status;
                 }
-            }
         }
         false
     });

@@ -182,12 +182,11 @@ impl SoundpackCache {
         let cache_file = Self::cache_file();
 
         // Ensure parent directory exists
-        if let Some(parent) = Path::new(&cache_file).parent() {
-            if let Err(e) = path::ensure_directory_exists(parent) {
+        if let Some(parent) = Path::new(&cache_file).parent()
+            && let Err(e) = path::ensure_directory_exists(parent) {
                 crate::always_eprint!("⚠️  Failed to create cache directory: {}", e);
                 return;
             }
-        }
 
         match data::save_json_to_file(self, std::path::Path::new(&cache_file)) {
             Ok(_) =>

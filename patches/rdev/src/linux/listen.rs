@@ -10,7 +10,6 @@ use std::ptr::null;
 use x11::xlib;
 use x11::xrecord;
 
-static mut RECORD_ALL_CLIENTS: c_ulong = xrecord::XRecordAllClients;
 static mut GLOBAL_CALLBACK: Option<Box<dyn FnMut(Event)>> = None;
 
 pub fn listen<T>(callback: T) -> Result<(), ListenError>
@@ -40,10 +39,11 @@ where
         record_range.device_events.last = xlib::MotionNotify as c_uchar;
 
         // Create context
+        let mut record_all_clients: c_ulong = xrecord::XRecordAllClients;
         let context = xrecord::XRecordCreateContext(
             dpy_control,
             0,
-            &mut RECORD_ALL_CLIENTS,
+            &mut record_all_clients,
             1,
             &mut &mut record_range as *mut &mut xrecord::XRecordRange
                 as *mut *mut xrecord::XRecordRange,
@@ -105,8 +105,8 @@ unsafe extern "C" fn record_callback(
     let x = xdatum.root_x as f64;
     let y = xdatum.root_y as f64;
 
-    if let Some(event) = convert(&mut KEYBOARD, code, type_, x, y) {
-        if let Some(callback) = &mut GLOBAL_CALLBACK {
+    if let Some(event) = convert(&mut *(&raw mut KEYBOARD), code, type_, x, y) {
+        if let Some(callback) = &mut *(&raw mut GLOBAL_CALLBACK) {
             callback(event);
         }
     }

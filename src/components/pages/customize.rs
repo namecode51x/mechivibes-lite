@@ -46,7 +46,6 @@ fn ImagePicker(
                 button {
                     class: "btn btn-neutral btn-sm",
                     onclick: move |_| {
-                        let on_change = on_change.clone();
                         let title = dialog_title.clone();
                         spawn(async move {
                             let file_dialog = rfd::AsyncFileDialog::new()
@@ -201,7 +200,7 @@ fn LogoCustomizationSection() -> Element {
     let enable_logo_customization = use_memo(move || config().enable_logo_customization);
 
     // Create a local signal that syncs with config
-    let mut local_enable = use_signal(|| enable_logo_customization());
+    let mut local_enable = use_signal(&*enable_logo_customization);
 
     // Update local state when config changes
     use_effect(move || {
@@ -243,7 +242,7 @@ fn LogoCustomizationPanel() -> Element {
     // Each edit publishes straight to the config, so the real logo updates as
     // the user picks. `config_writer::apply` skips writing when a mutation
     // leaves the data unchanged, so re-selecting the current colour is free.
-    let set_logo: Rc<dyn Fn(Box<dyn FnOnce(&mut crate::state::config::LogoCustomization)>)> = {
+    let set_logo: crate::utils::config::StateUpdater<crate::state::config::LogoCustomization> = {
         let update_config = update_config.clone();
         Rc::new(move |mutate: Box<dyn FnOnce(&mut crate::state::config::LogoCustomization)>| {
             update_config(
@@ -509,7 +508,7 @@ fn BackgroundCustomizationSection() -> Element {
     );
 
     // Create a local signal that syncs with config
-    let mut local_enable = use_signal(|| enable_background_customization());
+    let mut local_enable = use_signal(&*enable_background_customization);
 
     // Update local state when config changes
     use_effect(move || {
@@ -548,9 +547,8 @@ fn BackgroundCustomizationPanel() -> Element {
     // `LogoCustomizationPanel` for why the mirrored local signals were removed.
     let bg = use_memo(move || config().background_customization.clone());
 
-    let set_bg: Rc<
-        dyn Fn(Box<dyn FnOnce(&mut crate::state::config::BackgroundCustomization)>)
-    > = {
+    let set_bg: crate::utils::config::StateUpdater<crate::state::config::BackgroundCustomization> =
+        {
         let update_config = update_config.clone();
         Rc::new(move |mutate: Box<dyn FnOnce(&mut crate::state::config::BackgroundCustomization)>| {
             update_config(

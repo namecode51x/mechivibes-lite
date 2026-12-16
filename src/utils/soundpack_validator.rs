@@ -157,7 +157,7 @@ pub fn validate_soundpack_config(config_path: &str) -> SoundpackValidationResult
         }
         SoundpackValidationResult {
             status: SoundpackValidationStatus::MissingRequiredFields(missing_fields.clone()),
-            config_version: config_version,
+            config_version,
             detected_version: package_version,
             is_valid_v2: false,
             can_be_converted: has_defines && has_sound_field, // Can convert if it looks like V1
@@ -235,11 +235,10 @@ fn validate_v2_structure(
     }
 
     // Check mouse field
-    if let Some(mouse) = config.get("mouse") {
-        if !mouse.is_boolean() {
+    if let Some(mouse) = config.get("mouse")
+        && !mouse.is_boolean() {
             issues.push("mouse field should be boolean".to_string());
         }
-    }
 
     // Determine final status
     if !missing_fields.is_empty() {
@@ -290,7 +289,7 @@ pub async fn validate_zip_file(file_path: &str) -> Result<(), String> {
     let archive = ZipArchive::new(file).map_err(|e| format!("Invalid ZIP file: {}", e))?;
 
     // Check if ZIP is not empty
-    if archive.len() == 0 {
+    if archive.is_empty() {
         return Err("ZIP file is empty".to_string());
     }
 

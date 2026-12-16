@@ -4,7 +4,6 @@ use crate::utils::config::use_config;
 use dioxus::prelude::*;
 use futures_timer::Delay;
 use lucide_dioxus::{ Check, ChevronDown, Keyboard, Mouse, Music, Search, Shuffle };
-use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -42,7 +41,7 @@ fn activate_soundpack(
     soundpack_type: SelectorType,
     pack_id: String,
     audio_ctx: Arc<AudioContext>,
-    update_config: Rc<dyn Fn(Box<dyn FnOnce(&mut AppConfig)>)>,
+    update_config: crate::utils::config::StateUpdater<AppConfig>,
     mut error: Signal<String>,
     mut is_loading: Signal<bool>
 ) {
@@ -361,8 +360,8 @@ fn SoundpackDropdown(
                       // Use folder_path for comparison
                       onclick: {
                           let pack_id = pack.folder_path.clone();
-                          let mut is_open = is_open.clone();
-                          let mut search_query = search_query.clone();
+                          let mut is_open = is_open;
+                          let mut search_query = search_query;
                           let audio_ctx = audio_ctx.clone();
                           let update_config = update_config.clone();
                           move |_| {

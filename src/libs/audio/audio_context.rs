@@ -31,11 +31,10 @@ fn persist(mutate: impl FnOnce(&mut AppConfig)) {
 /// value, and the tray toggle (which derives its next value from
 /// `is_sound_enabled`) would need two clicks to take effect after a hotkey.
 pub(super) fn sync_sound_enabled_cache(enabled: bool) {
-    if let Some(global) = ENABLE_SOUND.get() {
-        if let Ok(mut guard) = global.lock() {
+    if let Some(global) = ENABLE_SOUND.get()
+        && let Ok(mut guard) = global.lock() {
             *guard = enabled;
         }
-    }
 }
 
 /// Thin facade over the audio engine thread (see `engine.rs`). Playback,

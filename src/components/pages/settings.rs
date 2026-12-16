@@ -217,10 +217,9 @@ pub fn SettingsPage() -> Element {
                         crate::always_print!("Manual update check requested");
                         is_checking_updates.set(true);
                         check_error.set(None);
-                        let mut update_info = update_info.clone();
-                        let mut is_checking_updates = is_checking_updates.clone();
-                        let mut check_error = check_error.clone();
-                        let update_info_setter = update_info_setter.clone();
+                        let mut update_info = update_info;
+                        let mut is_checking_updates = is_checking_updates;
+                        let mut check_error = check_error;
                         spawn(async move {
                             match check_for_updates_simple().await {
                                 Ok(info) => {

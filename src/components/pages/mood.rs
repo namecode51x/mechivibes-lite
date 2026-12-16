@@ -269,7 +269,7 @@ fn SoundSelectionPanel(
 #[component]
 pub fn MoodPage() -> Element {
     // Use global state instead of local signal
-    let mut ambiance_player = use_signal(|| AmbiancePlayerState::new());
+    let mut ambiance_player = use_signal(AmbiancePlayerState::new);
 
     // Force re-render when global state changes
     let refresh_trigger = use_signal(|| 0);

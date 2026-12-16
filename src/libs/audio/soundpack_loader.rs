@@ -167,11 +167,10 @@ fn load_audio_with_symphonia(file_path: &str) -> Result<(Vec<f32>, u16, u32), St
     let file = File::open(file_path).map_err(|e| format!("Failed to open file: {}", e))?;
     let mss = MediaSourceStream::new(Box::new(file), Default::default());
     let mut hint = Hint::new();
-    if let Some(extension) = std::path::Path::new(file_path).extension() {
-        if let Some(ext_str) = extension.to_str() {
+    if let Some(extension) = std::path::Path::new(file_path).extension()
+        && let Some(ext_str) = extension.to_str() {
             hint.with_extension(ext_str);
         }
-    }
 
     let meta_opts: MetadataOptions = Default::default();
     let fmt_opts: FormatOptions = Default::default();
@@ -207,14 +206,7 @@ fn load_audio_with_symphonia(file_path: &str) -> Result<(Vec<f32>, u16, u32), St
     let mut channels = 2u16;
 
     // Decode audio packets
-    loop {
-        let packet = match format.next_packet() {
-            Ok(packet) => packet,
-            Err(_) => {
-                break;
-            } // End of stream
-        };
-
+    while let Ok(packet) = format.next_packet() {
         if packet.track_id() != track_id {
             continue;
         }
@@ -537,7 +529,7 @@ fn create_soundpack_metadata(
                 Some(String::new()) // Empty string if no icon specified
             }
         },
-        soundpack_type: soundpack.soundpack_type.clone(), // Include the mouse field
+        soundpack_type: soundpack.soundpack_type, // Include the mouse field
         folder_path: id, // Use the derived folder path for loading
         last_modified,
         last_accessed: std::time::SystemTime

@@ -81,7 +81,7 @@ pub fn SoundpackTable(
                     pack.id.to_lowercase().contains(&query) ||
                     pack.author
                         .as_ref()
-                        .map_or(false, |author| author.to_lowercase().contains(&query)) ||
+                        .is_some_and(|author| author.to_lowercase().contains(&query)) ||
                     pack.tags.iter().any(|tag| tag.to_lowercase().contains(&query))
             })
             .cloned()
@@ -91,9 +91,7 @@ pub fn SoundpackTable(
     let seen_soundpacks = config().soundpacks_seen.clone();
     match sort_order() {
         SoundpackSort::Name => {
-            filtered_soundpacks.sort_by(|a, b|
-                a.name.to_lowercase().cmp(&b.name.to_lowercase())
-            );
+            filtered_soundpacks.sort_by_key(|a| a.name.to_lowercase());
         }
         SoundpackSort::RecentlyAdded => {
             // `soundpack_added_at` rather than `last_modified`, which is the
@@ -114,8 +112,7 @@ pub fn SoundpackTable(
     // Refresh handler
     let refresh_soundpacks_cache = {
         let audio_ctx_refresh = audio_ctx.clone();
-        let refreshing_soundpacks = refreshing_soundpacks.clone();
-        let state_trigger_clone = state_trigger.clone();
+        let state_trigger_clone = state_trigger;
         Callback::new(move |_| {
             // Prevent multiple concurrent refreshes
             if refreshing_soundpacks() {
@@ -124,8 +121,8 @@ pub fn SoundpackTable(
             }
 
             let audio_ctx = audio_ctx_refresh.clone();
-            let mut refreshing_soundpacks = refreshing_soundpacks.clone();
-            let state_trigger = state_trigger_clone.clone();
+            let mut refreshing_soundpacks = refreshing_soundpacks;
+            let state_trigger = state_trigger_clone;
 
             spawn(async move {
                 refreshing_soundpacks.set(true);
@@ -265,10 +262,9 @@ pub fn SoundpackTableRow(soundpack: SoundpackMetadata, is_new: bool) -> Element 
     // Handler for delete button click
     let on_confirm_delete = {
         let soundpack_id = soundpack.id.clone();
-        let trigger = state_trigger.clone();
+        let trigger = state_trigger;
         move |_| {
             let soundpack_id = soundpack_id.clone();
-            let trigger = trigger.clone();
             spawn(async move {
                 match delete_soundpack(&soundpack_id) {
                     Ok(_) => {

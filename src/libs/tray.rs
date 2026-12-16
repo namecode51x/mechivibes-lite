@@ -96,7 +96,7 @@ impl PermissionItems {
 /// recolor the icon rather than fade it. Fully transparent pixels stay
 /// transparent, so the silhouette never grows.
 fn fade_alpha(pixels: &mut [u8]) {
-    for pixel in pixels.chunks_exact_mut(4) {
+    for pixel in pixels.as_chunks_mut::<4>().0 {
         pixel[3] = ((pixel[3] as f32) * MUTED_ICON_ALPHA).round() as u8;
     }
 }
@@ -278,7 +278,7 @@ impl TrayManager {
         // Create the tray menu with specific IDs
         let show_item = MenuItem::with_id(
             MenuId::new("show"),
-            &format!("Show {}", APP_NAME),
+            format!("Show {}", APP_NAME),
             true,
             None
         );
@@ -554,7 +554,7 @@ mod tests {
     fn fading_actually_reduces_opacity() {
         // Guards against the multiplier being set to 1.0 (or above), which
         // would make the muted icon indistinguishable from the normal one.
-        assert!(MUTED_ICON_ALPHA > 0.0 && MUTED_ICON_ALPHA < 1.0);
+        const { assert!(MUTED_ICON_ALPHA > 0.0 && MUTED_ICON_ALPHA < 1.0) };
 
         let mut pixels = vec![10, 20, 30, 255];
         fade_alpha(&mut pixels);

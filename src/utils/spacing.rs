@@ -1,5 +1,4 @@
 /// Utility functions for consistent spacing across the app
-
 /// Get content area padding classes
 /// 112px bottom, 32px horizontal, 80px top
 pub const CONTENT_PADDING: &str = "pb-28 px-8 pt-20";

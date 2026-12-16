@@ -120,11 +120,10 @@ impl AppManifest {
 
     pub fn save(&self) -> Result<(), String> {
         // Ensure data directory exists
-        if let Some(parent) = paths::data::manifest_json().parent() {
-            if let Err(e) = fs::create_dir_all(parent) {
+        if let Some(parent) = paths::data::manifest_json().parent()
+            && let Err(e) = fs::create_dir_all(parent) {
                 return Err(format!("Failed to create data directory: {}", e));
             }
-        }
 
         let contents = serde_json
             ::to_string_pretty(self)

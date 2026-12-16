@@ -400,10 +400,7 @@ fn flusher_main() {
         // caught up while this thread was queued behind it.
         let owed = {
             let mut state = lock_state(pair);
-            match state.deadline.take() {
-                Some(_) => true,
-                None => false,
-            }
+            state.deadline.take().is_some()
         };
         if owed {
             write_snapshot();
@@ -975,7 +972,7 @@ mod tests {
 
         assert_eq!(on_disk.mouse_volume, 0.33, "the exit flush must have reached the disk");
         assert!(
-            write_count() >= before + 1,
+            write_count() > before,
             "the exit flush must have issued at least one write"
         );
 

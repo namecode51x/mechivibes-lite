@@ -59,11 +59,10 @@ pub fn UpdateInstallButton(info: UpdateInfo) -> Element {
         let latest_version = latest_version.clone();
         async move {
             loop {
-                if let UpdateStage::Failed { version, .. } = get_update_stage() {
-                    if version != latest_version {
+                if let UpdateStage::Failed { version, .. } = get_update_stage()
+                    && version != latest_version {
                         clear_failed_update();
                     }
-                }
 
                 let current = get_update_stage();
                 if *stage.peek() != current {

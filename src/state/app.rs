@@ -51,16 +51,15 @@ pub fn use_app_state() -> AppState {
     let app_state = use_memo(move || {
         let _ = update_signal();
         // Subscribe to changes
-        if let Some(global_state) = GLOBAL_APP_STATE.get() {
-            if let Ok(state) = global_state.lock() {
+        if let Some(global_state) = GLOBAL_APP_STATE.get()
+            && let Ok(state) = global_state.lock() {
                 return state.clone();
             }
-        }
         AppState::new()
     });
 
-    let result = app_state.read().clone();
-    result
+    
+    app_state.read().clone()
 }
 
 // Hook to trigger state updates
@@ -68,12 +67,11 @@ pub fn use_state_trigger() -> Callback<()> {
     let mut update_signal: Signal<u32> = use_context();
     use_callback(move |_| {
         // Refresh cache and trigger UI update
-        if let Some(global_state) = GLOBAL_APP_STATE.get() {
-            if let Ok(mut state) = global_state.lock() {
+        if let Some(global_state) = GLOBAL_APP_STATE.get()
+            && let Ok(mut state) = global_state.lock() {
                 crate::always_print!("🔄 Triggering cache refresh...");
                 state.refresh_cache();
             }
-        }
         // Trigger UI update by incrementing the signal value
         let current_value = {
             let val = update_signal.read();
@@ -200,21 +198,19 @@ pub fn use_update_info() -> Option<crate::utils::auto_updater::UpdateInfo> {
     // Trigger signal check
     let _ = update_signal();
 
-    if let Some(global_update) = GLOBAL_UPDATE_STATE.get() {
-        if let Ok(state) = global_update.lock() {
+    if let Some(global_update) = GLOBAL_UPDATE_STATE.get()
+        && let Ok(state) = global_update.lock() {
             return state.clone();
         }
-    }
     None
 }
 
 // Function to set update info
 pub fn set_update_info(update_info: Option<crate::utils::auto_updater::UpdateInfo>) {
-    if let Some(global_update) = GLOBAL_UPDATE_STATE.get() {
-        if let Ok(mut state) = global_update.lock() {
+    if let Some(global_update) = GLOBAL_UPDATE_STATE.get()
+        && let Ok(mut state) = global_update.lock() {
             *state = update_info;
         }
-    }
     // Note: We need a way to trigger UI updates when this is called
     // This should be called from within Dioxus components that have access to the update signal
 }
