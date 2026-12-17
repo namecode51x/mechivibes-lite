@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.8.7] - 2026-12-17
+
+### Fixed
+
+- **Windows and macOS build again under the new clippy gate.** The 0.8.6 warning pay-down left the platform-gated code (the code Linux never compiles) broken: it restored the Windows imports the autofix had removed (`null_mut`, `OsString`, the `WINDOW_MANAGER` handle, the `enable` parameter of `set_auto_startup`), cfg-gated the protocol imports macOS does not use, and silenced the pre-existing FFI-shape warning in the macOS `rdev` callbacks. The gate itself then caught what was left on the other two platforms: three no-op `as u32` casts and a no-op `replace` in the Windows device enumeration, a no-op pointer cast in the macOS tray menu, and two nested `if`s collapsed to let-chains in the macOS permission code.
+
 ## [0.8.6] - 2026-12-16
 
 ### Changed
