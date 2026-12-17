@@ -9,6 +9,8 @@ mod utils;
 use dioxus::desktop::{ Config, LogicalSize, WindowBuilder };
 use dioxus::prelude::*;
 use utils::constants::{ APP_NAME };
+#[cfg(target_os = "windows")]
+use libs::window_manager::WINDOW_MANAGER;
 use libs::ui;
 use libs::input_manager::{ init_window_focus_state_with_value, get_window_focus_state };
 

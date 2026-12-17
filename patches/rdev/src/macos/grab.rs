@@ -11,6 +11,7 @@ static mut GLOBAL_CALLBACK: Option<Box<dyn FnMut(Event) -> Option<Event>>> = Non
 #[link(name = "Cocoa", kind = "framework")]
 extern "C" {}
 
+#[allow(improper_ctypes_definitions)]
 unsafe extern "C" fn raw_callback(
     _proxy: CGEventTapProxy,
     _type: CGEventType,

@@ -1,4 +1,6 @@
+#[cfg(not(target_os = "macos"))]
 use std::env;
+#[cfg(not(target_os = "macos"))]
 use std::process::Command;
 use crate::utils::constants::{ APP_PROTOCOL, APP_NAME };
 
