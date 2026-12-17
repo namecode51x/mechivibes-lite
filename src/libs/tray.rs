@@ -337,7 +337,7 @@ impl TrayManager {
             use crate::libs::permissions::{ self, ACCESSIBILITY_TAG, INPUT_MONITORING_TAG };
             use tray_icon::menu::ContextMenu;
 
-            let ns_menu = menu.ns_menu() as *mut std::ffi::c_void;
+            let ns_menu = menu.ns_menu();
             let status = permissions::current();
             let items = PermissionItems::new(status, ns_menu);
 

@@ -134,7 +134,7 @@ impl InputDeviceManager {
 
         // Get device name size
         unsafe {
-            GetRawInputDeviceInfoW(device_handle, RIDI_DEVICENAME as u32, null_mut(), &mut name_size);
+            GetRawInputDeviceInfoW(device_handle, RIDI_DEVICENAME, null_mut(), &mut name_size);
         }
 
         if name_size == 0 {
@@ -146,7 +146,7 @@ impl InputDeviceManager {
         if unsafe {
             GetRawInputDeviceInfoW(
                 device_handle,
-                RIDI_DEVICENAME as u32,
+                RIDI_DEVICENAME,
                 name_buffer.as_mut_ptr() as *mut _,
                 &mut name_size
             )
@@ -169,7 +169,7 @@ impl InputDeviceManager {
         if unsafe {
             GetRawInputDeviceInfoW(
                 device_handle,
-                RIDI_DEVICEINFO as u32,
+                RIDI_DEVICEINFO,
                 &mut device_info as *mut _ as *mut _,
                 &mut info_size
             )
@@ -283,7 +283,7 @@ impl InputDeviceManager {
             let instance_id = if let Some(_start) = device_path.find("\\\\?\\") {
                 let path_without_prefix = &device_path[4..]; // Remove "\\?\"
                 if let Some(end) = path_without_prefix.find("#{") {
-                    path_without_prefix[..end].replace("\\", "\\")
+                    path_without_prefix[..end].to_string()
                 } else {
                     path_without_prefix.to_string()
                 }

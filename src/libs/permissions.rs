@@ -182,10 +182,10 @@ fn schedule_next_check() {
 
 extern "C" fn check_now(_: *mut c_void) {
     WATCHER.with(|watcher| {
-        if let Some(watcher) = watcher.borrow_mut().as_mut() {
-            if let Some(changed) = observe(&mut watcher.last, current()) {
-                (watcher.on_change)(changed);
-            }
+        if let Some(watcher) = watcher.borrow_mut().as_mut()
+            && let Some(changed) = observe(&mut watcher.last, current())
+        {
+            (watcher.on_change)(changed);
         }
     });
     schedule_next_check();
@@ -379,16 +379,16 @@ pub fn style_menu_item(ns_menu: *mut c_void, tag: isize, name: &str, granted: bo
             attributes: &*attributes
         ];
 
-        if granted {
-            if let Some(green) = granted_color() {
-                let (location, length) = granted_word_range(name);
-                let _: () = msg_send![
-                    &*title,
-                    addAttribute: NSForegroundColorAttributeName,
-                    value: &*green,
-                    range: NSRange::new(location, length)
-                ];
-            }
+        if granted
+            && let Some(green) = granted_color()
+        {
+            let (location, length) = granted_word_range(name);
+            let _: () = msg_send![
+                &*title,
+                addAttribute: NSForegroundColorAttributeName,
+                value: &*green,
+                range: NSRange::new(location, length)
+            ];
         }
         let _: () = msg_send![item, setAttributedTitle: &*title];
     }
